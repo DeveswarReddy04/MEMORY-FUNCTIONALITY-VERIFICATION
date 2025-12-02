@@ -1,0 +1,13 @@
+class mem_tx;
+	rand bit wr_rd;
+	rand bit [`width-1:0]wdata;
+	rand bit [`addr_width-1:0]addr;
+		 bit [`width-1:0]rdata;
+	function void print(input string str="mem_tx");
+		$display("%0t:---------%0s--------",$time,str);
+		$display("wr_rd=%b",wr_rd);
+		$display("addr=%0d",addr);
+		$display("wdata=%0d",wdata);
+		$display("rdata=%0d",rdata);
+	endfunction
+endclass

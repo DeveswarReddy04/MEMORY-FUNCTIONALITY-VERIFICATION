@@ -1,0 +1,72 @@
+class mem_gen;
+	mem_tx tx,temp,tempq[$];
+	task run();
+		case(mem_common::testname)
+			"1wr":begin
+					mem_common::gen_count=1;
+					tx=new();
+					tx.randomize()with{tx.wr_rd==1;};
+					tx.print("gen_wr_tx");
+					mem_common::gen2bfm.put(tx);
+			end
+			"5wr":begin
+					mem_common::gen_count=5;
+					tx=new();
+					repeat(5)begin
+						tx.randomize()with{tx.wr_rd==1;};
+						tx.print("gen_wr_tx");
+						mem_common::gen2bfm.put(tx);
+					end
+				end
+			"1wr_1rd":begin
+					mem_common::gen_count=2;
+					tx=new();
+					tx.randomize()with{tx.wr_rd==1;};
+					tx.print("gen_wr_tx");
+					mem_common::gen2bfm.put(tx);
+					temp=tx;
+					tx=new();
+					tx.randomize()with{tx.wr_rd==0;tx.addr==temp.addr;tx.wdata==0;};
+					tx.print("gen_rd_tx");
+					mem_common::gen2bfm.put(tx);
+			end
+			"5wr_5rd":begin
+					mem_common::gen_count=10;
+					tx=new();
+					repeat(5)begin
+						tx.randomize()with{tx.wr_rd==1;};
+						tx.print("gen_wr_tx");
+						temp=new tx;
+						tempq.push_back(temp);
+						mem_common::gen2bfm.put(temp);
+					end
+					repeat(5)begin
+						temp=tempq.pop_front();
+						tx=new();
+						tx.randomize()with{tx.wr_rd==0;tx.addr==temp.addr;tx.wdata==0;};
+						tx.print("gen_rd_tx");
+						mem_common::gen2bfm.put(tx);
+					end
+				end
+				"Nwr_Nrd":begin
+					mem_common::gen_count=2*mem_common::N;
+					tx=new();
+					repeat(mem_common::N)begin
+						tx.randomize()with{tx.wr_rd==1;};
+						tx.print("gen_wr_tx");
+						temp=new tx;
+						tempq.push_back(temp);
+						mem_common::gen2bfm.put(temp);
+					end
+					repeat(mem_common::N)begin
+						temp=tempq.pop_front();
+						tx=new();
+						tx.randomize()with{tx.wr_rd==0;tx.addr==temp.addr;tx.wdata==0;};
+						tx.print("gen_rd_tx");
+						mem_common::gen2bfm.put(tx);
+					end
+	
+			end
+		endcase
+	endtask
+endclass
